@@ -90,7 +90,20 @@
     return data;
   }
   function showError(el, err) { el.textContent = err.message || String(err); el.style.color = '#ff8aaf'; }
+  const savedAnswer = document.createElement('p');
+  savedAnswer.style.cssText = 'white-space:pre-wrap;overflow-wrap:anywhere';
+  savedAnswer.setAttribute('role','status');
+  rsvpForm.before(savedAnswer);
+  const sendButton = rsvpForm.querySelector('button[type=submit]');
+  const firstLabel = sendButton.textContent;
+  function showSaved(r, closed) {
+    savedAnswer.hidden = !r;
+    savedAnswer.textContent = r ? (r.answer === 'yes' ? '🟢 Du hast bereits zugesagt.' : '🔴 Du hast bereits abgesagt.') +
+      (closed && r.message ? '\nDeine Nachricht\n' + r.message : '') : '';
+    sendButton.textContent = r ? 'Antwort ändern' : firstLabel;
+  }
   function renderStatus(data) {
+    if (guestVerified) showSaved(data.ownRsvp, data.status === 'closed');
     const state = data.status;
     status.textContent = state === 'open' ? 'Anmeldung geöffnet' : state === 'closed' ? 'Anmeldung geschlossen. Die Veranstaltungsinfos bleiben verfügbar.' : 'Diese Veranstaltung ist beendet. Bis zum nächsten Mal!';
     rsvpForm.hidden = state !== 'open' || !guestVerified;
@@ -112,6 +125,8 @@
     signupDeadline.textContent = defaultDeadline;
     rsvpForm.hidden = true;
     rsvpForm.reset();
+    showSaved(null);
+    feedback.textContent = '';
   }
 
   async function refresh() {
@@ -152,6 +167,10 @@
     if (typeof event.websiteUrl === 'string' && /^https?:\/\//i.test(event.websiteUrl)) {
       guestWebsite.href = event.websiteUrl;
       guestWebsite.hidden = false;
+    }
+    if (data.ownRsvp && data.status === 'open') {
+      rsvpForm.elements.namedItem('answer').value = data.ownRsvp.answer;
+      $('message').value = data.ownRsvp.message || '';
     }
     guestVerified = true;
     renderStatus(data);
@@ -208,6 +227,7 @@
     try {
       await request('/rsvp', 'POST', {answer, message}, guestToken);
       if (attempt === guestRequest) {
+        showSaved({answer,message}, false);
         feedback.style.color = '#00e9ee';
         feedback.textContent = answer === 'yes' ? 'Deine Zusage wurde gespeichert.' : 'Deine Absage wurde gespeichert.';
       }
