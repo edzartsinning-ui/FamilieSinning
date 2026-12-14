@@ -68,41 +68,13 @@ body[data-design]:not([data-design=neon]) h1{font-size:clamp(40px,11vw,70px);mar
 .top nav{gap:9px}.top nav a{font-size:11px}
 }
 
-/* Street Art */
-body[data-design=garden]:before,.sample[data-design=garden]{
- background:radial-gradient(#3a0c581f 1.4px,transparent 1.6px) 0 0/14px 14px,#c0a3ff!important}
-[data-design=garden] :is(h1,h2,.sample strong),.sample[data-design=garden] strong{font-weight:950;transform:rotate(-3deg)}
-body[data-design=garden] h1 em,.sample[data-design=garden] em{background:linear-gradient(transparent 54%,#ceff32 54% 92%,transparent 92%);font-style:italic}
-body[data-design=garden] :is(.primary,.card,.form-card),.sample[data-design=garden] b{box-shadow:5px 5px #1a1323!important;border:2px solid #1a1323!important}
-body[data-design=garden] .kicker{display:inline-block;background:#ceff32;color:#17111d;padding:7px 13px;transform:rotate(-3deg)}
-/* Sunset Drive */
-body[data-design=coast]:before,.sample[data-design=coast]{background:radial-gradient(ellipse at 75% 52%,#92256977,transparent 62%),linear-gradient(#130b30,#391449 65%,#190c34)!important}
-body[data-design=coast] h1,.sample[data-design=coast] strong{font-style:italic;font-weight:900;text-shadow:0 4px #aa237a}
-body[data-design=coast] .primary,.sample[data-design=coast] b{background:linear-gradient(100deg,#ffdf91,#ff8597);box-shadow:0 8px 36px #fc438442!important}
-body[data-design=coast] .card{border-top:3px solid #ff978a!important}
-body[data-design=coast] .hero-art{filter:drop-shadow(0 0 22px #ef267a44)}
-/* Bass Club */
-body[data-design=groove] :is(h1,h2,.primary),.sample[data-design=groove] strong{text-transform:uppercase;font-weight:1000;font-stretch:condensed}
-body[data-design=groove] .hero{border-block:1px solid #eeeeee50}
-body[data-design=groove] .kicker,body[data-design=groove] .eyebrow{font-family:monospace;border-left:34px solid #bcff00;padding-left:9px}
-body[data-design=groove] .card,body[data-design=groove] .form-card{border:1px solid #bcff00!important}
-body[data-design=groove] .form-card:after{content:"";display:block;width:132px;height:24px;margin-top:22px;background:repeating-linear-gradient(90deg,#bcff00 0 2px,transparent 2px 6px,#bcff00 6px 11px,transparent 11px 14px,#bcff00 14px 15px,transparent 15px 19px)}
-/* Chrome Orbit */
-body[data-design=alpine]:before,.sample[data-design=alpine]{background:radial-gradient(ellipse at 70% 38%,#343477,transparent 60%),#0b1330!important}
-body[data-design=alpine] h1,.sample[data-design=alpine] strong{font-weight:500;letter-spacing:-.065em!important}
-body[data-design=alpine] h1 em,.sample[data-design=alpine] em{background:linear-gradient(170deg,#fff 15%,#aedbff 42%,#b4a1ff 54%,#fff 72%);background-clip:text;-webkit-background-clip:text;color:transparent}
-body[data-design=alpine] .primary,.sample[data-design=alpine] b{background:linear-gradient(145deg,#fff,#a8dbff,#c7aeff)}
-body[data-design=alpine] :is(.form-card,.card){border-radius:28px!important;background:linear-gradient(130deg,#232955,#131b3d)!important}
-body[data-design=alpine] .hero-art{filter:drop-shadow(0 0 35px #8468fc44)}
-/* Speedway */
-body[data-design=pixel] :is(h1,h2,.primary),.sample[data-design=pixel] strong{text-transform:uppercase;font-style:italic;font-weight:950}
-body[data-design=pixel] .hero:after,.sample[data-design=pixel]:before{content:"";position:absolute;inset:auto 0 0;height:18px;background:conic-gradient(#101010 25%,transparent 0 50%,#101010 0 75%,transparent 0) 0 0/18px 18px}
-.sample[data-design=pixel]{position:relative;overflow:hidden;padding-bottom:38px}
-body[data-design=pixel] .primary,.sample[data-design=pixel] b{clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%)}
-body[data-design=pixel] .card{border-left:6px solid #c42116!important}
-body:is([data-design=groove],[data-design=pixel],[data-design=garden]) h1 em:before{content:"";display:block}
-@media(max-width:850px){
-body:is([data-design=groove],[data-design=pixel],[data-design=garden],[data-design=coast],[data-design=alpine]) main .hero .hero-art{width:min(52vw,215px);margin-bottom:10px}
-body:is([data-design=groove],[data-design=pixel],[data-design=garden],[data-design=coast],[data-design=alpine]) .hero .actions{margin-top:19px}
-body:is([data-design=groove],[data-design=pixel],[data-design=garden],[data-design=coast],[data-design=alpine]) .lead{font-size:17px}
-}
+
+body:is([data-design=garden],[data-design=coast],[data-design=pixel]){color-scheme:light!important}
+body:is([data-design=garden],[data-design=coast],[data-design=groove],[data-design=alpine],[data-design=pixel]) h1{font-family:var(--heading);font-weight:750;text-transform:none;font-style:normal;transform:none}
+body:is([data-design=garden],[data-design=coast],[data-design=pixel]):before{background:radial-gradient(ellipse at 70% 30%,#eac6df88,transparent 65%)!important}
+body:is([data-design=garden],[data-design=coast],[data-design=groove],[data-design=alpine],[data-design=pixel]) .hero-art{filter:drop-shadow(0 15px 25px #721d3920)}
+body:is([data-design=groove],[data-design=alpine]):before{background:radial-gradient(ellipse at 70% 30%,#704a7777,transparent 70%)!important}
+body[data-design=garden] em{color:#b5123c}
+body[data-design=pixel] h1 em{font-style:italic}
+body[data-design=groove] .card{border-color:#d6b3e288!important}
+body[data-design=alpine] .primary{background:linear-gradient(120deg,#c3edff,#f6caff)}
