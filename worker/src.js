@@ -203,6 +203,25 @@ export default {async fetch(req, env) {
       return reply({token: await token(env, 'admin')});
     }
 
+    async function readKey(id) {
+      const row = await db.prepare('SELECT nonce FROM response_shares WHERE event_id=?').bind(id).first();
+      return row && hmac(env.TOKEN_SECRET, 'read-only:' + id + ':' + row.nonce);
+    }
+    if (path === '/overview' && req.method === 'GET') {
+      const id = Number(url.searchParams.get('event'));
+      const auth = req.headers.get('Authorization') || '';
+      if (!Number.isSafeInteger(id) || id < 1 || !/^Bearer [A-Za-z0-9_-]{43}$/.test(auth)) return fail('Ungültiger Leselink.',403);
+      const key = await readKey(id);
+      if (!key || !equal(key,auth.slice(7))) return fail('Dieser Leselink ist nicht mehr gültig.',403);
+      const event = await findEvent(db,id);
+      if (!event) return fail('Veranstaltung nicht gefunden.',404);
+      const names = await invitedNames(db,id);
+      const answers = new Map((await responses(db,id)).results.map(r => [r.name,r]));
+      return reply({title:event.title, people:names.results.map(({name}) => {
+        const r = answers.get(name);
+        return {name, answer:r?.answer || null, message:r?.message || ''};
+      })});
+    }
     if (!path.startsWith('/admin/')) return fail('Nicht gefunden.', 404);
     if (!await verify(req, env, 'admin')) return fail('Nicht angemeldet.', 401);
 
@@ -234,6 +253,19 @@ export default {async fetch(req, env) {
     const id = Number(url.searchParams.get('event') ?? legacyEventId);
     if (!Number.isSafeInteger(id) || id < 1) return fail('Veranstaltung ungültig.', 400);
 
+    if (path === '/admin/share' && ['POST','PUT','DELETE'].includes(req.method)) {
+      if (!await findEvent(db,id)) return fail('Veranstaltung nicht gefunden.',404);
+      await db.prepare('CREATE TABLE IF NOT EXISTS response_shares(event_id INTEGER PRIMARY KEY, nonce TEXT NOT NULL)').run();
+      if (req.method === 'DELETE') {
+        await db.prepare('DELETE FROM response_shares WHERE event_id=?').bind(id).run();
+        return reply({active:false});
+      }
+      const sql = req.method === 'PUT'
+        ? 'INSERT OR REPLACE INTO response_shares(event_id,nonce) VALUES(?,?)'
+        : 'INSERT OR IGNORE INTO response_shares(event_id,nonce) VALUES(?,?)';
+      await db.prepare(sql).bind(id,crypto.randomUUID()).run();
+      return reply({key:await readKey(id)});
+    }
     if (path === '/admin/data' && req.method === 'GET') {
       const event = await findEvent(db, id);
       if (!event && id !== legacyEventId) return fail('Veranstaltung nicht gefunden.', 404);
