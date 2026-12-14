@@ -1,11 +1,48 @@
 (() => {
   const api = (window.FAMILIE_API_URL || '').replace(/\/$/, '');
   const $ = (id) => document.getElementById(id);
+  // All artwork is embedded. No requests to third-party font or image services.
+  const repeat = (n,draw)=>Array.from({length:n},(_,i)=>draw(i)).join('');
+  const circle = (x,y,r,c)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>';
+  const petals = (x,y,r,c,heart)=>'<g transform="translate('+x+' '+y+')">'+repeat(8,i=>'<ellipse cy="-'+r+'" rx="'+r*.54+'" ry="'+r+'" fill="'+c+'" transform="rotate('+i*45+')"/>')+circle(0,0,r*.56,heart)+'</g>';
+  const star = (x,y,size,c)=>'<path fill="'+c+'" transform="translate('+x+' '+y+') scale('+size/50+')" d="M0 -50Q5 -5 42 0Q5 5 0 50Q-5 5 -42 0Q-5 -5 0 -50Z"/>';
+  const designs = {
+    neon:['Neonparty','100720 fffafc c6b8d4 ff198b 00e9ee 211035 ffffff','system-ui','25px',
+      '<g fill="none" stroke-width="3"><rect x="68" y="46" width="270" height="230" rx="68" stroke="#00e9ee" transform="rotate(-20 200 160)"/><rect x="98" y="70" width="210" height="180" rx="54" stroke="#ff198b" transform="rotate(18 200 160)"/></g>'+star(200,158,80,'#ffe15b')+star(309,48,29,'#ff198b')+star(57,242,22,'cyan')],
+    garden:['Blütengarten','fff9ee 233d32 51634e 9d3550 316347 fffff9 ffffff','Georgia,serif','60px 8px',
+      '<path d="M182 299Q95 146 117 79M192 297Q280 215 302 116M190 299L211 118" stroke="#447656" stroke-width="5" fill="none"/>'+repeat(6,i=>'<ellipse cx="'+(i%2?145:240)+'" cy="'+(250-26*i)+'" rx="51" ry="15" fill="'+(i%2?'#46745a':'#93ad78')+'" transform="rotate('+(i%2?30:-30)+' '+(i%2?145:240)+' '+(250-26*i)+')"/>')+petals(102,110,37,'#e88c89','#892e47')+petals(296,128,42,'#ffbc47','#783433')+petals(209,78,37,'#b63c57','#ffce62')],
+    coast:['Küstentag','eaf8fc 082f4a 315872 b43623 00677e ffffff ffffff','Georgia,serif','5px',
+      circle(200,150,137,'#a5e3eb')+circle(249,106,52,'#ffa54b')+'<path d="M191 24L191 203H87Z" fill="white"/><path d="M201 82V203H286Z" fill="#ed6043"/><path d="M61 211H321L277 250H109Z" fill="#123d60"/>'+repeat(3,i=>'<path transform="translate(0 '+(226+i*24)+')" d="M28 0q42 -23 86 0t86 0t86 0t86 0" fill="none" stroke="'+['#0086a1','#32b9c9','#123d60'][i]+'" stroke-width="14"/>')],
+    groove:['Disco 70s','ffdfa1 521836 713331 9b2149 724022 fff1d0 ffffff','Georgia,serif','38px',
+      repeat(5,i=>'<path d="M0 '+(89+i*28)+'C130 '+(10+i*28)+' 280 '+(238+i*28)+' 400 '+(90+i*28)+'" fill="none" stroke="'+['#9b2149','#ee5739','#ffa332','#fff4ce','#397a69'][i]+'" stroke-width="29"/>')+circle(195,155,132,'#301430')+repeat(10,i=>'<circle cx="195" cy="155" r="'+(66+6*i)+'" stroke="#693758" fill="none"/>')+circle(195,155,55,'#ff6542')+circle(195,155,11,'#ffdfa1')+star(299,66,45,'white')+star(84,237,33,'white')],
+    alpine:['Bergabenteuer','102e2a fbf5dc c2d8ca ffbb67 93dbc2 183e38 102e2a','system-ui','3px',
+      circle(205,152,138,'#f8be74')+circle(251,90,44,'#fff2c4')+'<path fill="#528d80" d="M8 256L123 87L165 146L221 46L390 256Z"/><path fill="#fff9dc" d="M165 146L221 46L282 122L235 95L219 121L202 100Z"/><path fill="#255749" d="M10 250Q140 178 213 201T390 177V268H10Z"/>'+repeat(11,i=>'<path transform="translate('+(20+i*36)+' 285) scale('+(0.5+(i*7%5)*.16)+')" fill="#081e1e" d="M-31 0L-13 -36H-23L-6 -72H-15L0 -110L15 -72H6L23 -36H13L31 0Z"/>')],
+    gala:['Goldene Nacht','101422 fff8e9 ded4c3 ebc681 f4da9f 1b2032 171626','Georgia,serif','0px',
+      repeat(9,i=>'<path fill="none" stroke="#dcb573" stroke-width="1.4" d="M200 '+(5+i*10)+'L'+(360-i*10)+' 160L200 '+(315-i*10)+'L'+(40+i*10)+' 160Z"/>')+circle(200,160,79,'#101422')+star(200,160,69,'#ffe6a9')+repeat(8,i=>star(30+(i*73)%350,20+(i*31)%280,8+i,'#f8d896'))],
+    pixel:['Arcade','171339 f9f7ff d7d1fc bcf55b 6ceaff 292353 130c30','ui-monospace,monospace','0px',
+      ['00100000100','00010001000','00111111100','01111111110','11100100111','11111111111','10111111101','10100000101','00011011000'].map((line,y)=>repeat(11,x=>line[x]==='1'?'<rect x="'+(68+24*x)+'" y="'+(48+24*y)+'" width="24" height="24" fill="'+(y<6?'#bcf55b':'#6ceaff')+'"/>':'')).join('')+star(45,76,23,'#ff78c6')+star(358,239,29,'#ff78c6')],
+    party:['Luftballons','fff4e9 432462 624672 93277c 075f87 ffffff ffffff','ui-rounded,system-ui','32px',
+      repeat(30,i=>'<rect x="'+(i*89%385)+'" y="'+(i*47%290)+'" width="8" height="19" rx="3" fill="'+['#fab400','#ff7061','#31aca2','#9851bc'][i%4]+'" transform="rotate('+i*41+' '+(i*89%385)+' '+(i*47%290)+')"/>')+['#ff735c','#35b6b9','#ffbd27'].map((c,i)=>'<g transform="translate('+[114,287,202][i]+' '+[121,128,85][i]+')"><path d="M0 68Q30 100 0 130T0 227" stroke="#895883" stroke-width="2" fill="none"/><ellipse rx="69" ry="82" fill="'+c+'"/><path fill="'+c+'" d="M0 75l-11 17h22Z"/><path d="M-42 -23Q-38 -45 -19 -53" fill="none" stroke="white" opacity=".7" stroke-width="12" stroke-linecap="round"/></g>').join('')]
+  };
+  function decorate(el,id) {
+    if (!Object.hasOwn(designs,id)) id='neon';
+    const [,palette,font,radius,art]=designs[id];
+    el.dataset.design=id;
+    ['bg','text','muted','pink','cyan','panel','ink'].forEach((v,i)=>el.style.setProperty('--'+v,'#'+palette.split(' ')[i]));
+    el.style.setProperty('--heading',font);
+    el.style.setProperty('--edge',radius);
+    el.style.setProperty('--art','url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 320">'+art+'</svg>')+'")');
+  }
+  function applyTheme(id) {
+    decorate(document.body,id);
+    document.querySelector('meta[name=theme-color]').content=document.body.style.getPropertyValue('--bg');
+  }
   if (location.hash.startsWith('#blick=')) {
     const match = /^#blick=(\d+)\.([\w-]{43})$/.exec(location.hash);
     document.title = 'Rückmeldungen · Familie Sinning';
     document.querySelector('nav').remove();
     document.querySelector('.brand').href = './';
+    document.body.classList.add("overview");
     const main = document.querySelector('main');
     main.innerHTML = '<section class="wrap form-card" style="margin:2rem auto;max-width:min(92%,640px);overflow-wrap:anywhere"><div class="kicker">Rückmeldungen</div><h2></h2><strong></strong><p class="fine" role="status"></p><div></div></section>';
     const [title,counts,info,list] = main.querySelectorAll('h2,strong,p,section > div:last-child');
@@ -15,7 +52,8 @@
       busy = true;
       try {
         if (!match) throw Error('Ungültiger Leselink.');
-        const {title:name,people} = await request('/overview?event='+match[1], 'GET', null, match[2]);
+        const {title:name,people,theme} = await request('/overview?event='+match[1], 'GET', null, match[2]);
+        if (document.body.dataset.design !== theme) applyTheme(theme);
         title.textContent = name;
         const yes = people.filter(p=>p.answer==='yes').length;
         const no = people.filter(p=>p.answer==='no').length;
@@ -112,6 +150,7 @@
   }
 
   function hideGuestDetails() {
+    applyTheme('neon');
     guestVerified = false;
     $('defaultHeading').hidden = false;
     $('guestHeading').hidden = true;
@@ -145,6 +184,7 @@
 
   function showGuestDetails(data) {
     const {name, event} = data;
+    applyTheme(event.theme);
     const dateFormat = new Intl.DateTimeFormat('de-DE', {
       weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Berlin'
     });
@@ -331,8 +371,9 @@
   }
 
   async function loadEventList(preferredId) {
-    const {events, canEditWebsite} = await request('/admin/events', 'GET', null, adminToken);
+    const {events, canEditWebsite, canEditTheme} = await request('/admin/events', 'GET', null, adminToken);
     eventWebsiteField.hidden = !canEditWebsite;
+    picker.hidden = !canEditTheme;
     const today = new Intl.DateTimeFormat('sv-SE', {
       year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'Europe/Berlin'
     }).format(new Date());
@@ -353,8 +394,28 @@
     else eventArchive.open = false;
   }
 
+  const picker=document.createElement('fieldset');
+  picker.hidden=true;
+  picker.className='picker';
+  picker.innerHTML='<legend>Design der Feier</legend><p class="fine">Gilt nach dem Speichern für alle Einladungen und den Rückmeldungslink dieser Feier.</p><div class="options"></div><div class="sample" aria-hidden="true"><div><small>PRIVATE EINLADUNG</small><strong>Hallo, <em>Alex</em>!</strong><p></p><b>Jetzt antworten ↗</b></div></div>';
+  const sample=picker.querySelector('.sample');
+  for(const [id,[name]] of Object.entries(designs)) {
+    const label=document.createElement('label');
+    label.innerHTML='<input type="radio" name="theme" value="'+id+'"><span><i></i>'+name+'</span>';
+    decorate(label.lastElementChild,id);
+    picker.querySelector('.options').append(label);
+  }
+  eventForm.prepend(picker);
+  function preview() {
+    decorate(sample,eventForm.elements.theme.value);
+    sample.querySelector('p').textContent=eventForm.elements.title.value.trim() || 'Deine Feier';
+  }
+  picker.addEventListener('change',preview);
+  eventForm.elements.title.addEventListener('input',preview);
   function fillEventForm(event = {}) {
     for (const key of eventFields) eventForm.elements[key].value = event[key] || '';
+    eventForm.elements.theme.value=event.theme || 'neon';
+    preview();
     eventForm.elements.active.checked = !!event.active;
     eventForm.elements.websiteUrl.value = event.websiteUrl || '';
   }
@@ -546,6 +607,7 @@
     e.preventDefault();
     const id = eventId, selection = eventSelection;
     const event = Object.fromEntries(eventFields.map(key => [key, eventForm.elements[key].value.trim()]));
+    if (!picker.hidden) event.theme=eventForm.elements.theme.value;
     event.active = eventForm.elements.active.checked;
     if (!eventWebsiteField.hidden) event.websiteUrl = eventForm.elements.websiteUrl.value.trim();
     $('eventSave').disabled = true;
