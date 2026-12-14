@@ -172,7 +172,10 @@ export default {async fetch(req, env) {
         if (state === 'rest') return fail('Diese Veranstaltung ist derzeit nicht verfügbar.', 403);
         const {title, date, time, place, activity, deadline} = event;
         const websiteUrl = await eventWebsite(db, event.id);
-        return reply({event: {title, date, time, place, activity, deadline, websiteUrl}, name: guest.name, status: state});
+        const ownRsvp = await (event.id === legacyEventId
+          ? db.prepare('SELECT answer,message FROM rsvps WHERE name=?').bind(guest.name)
+          : db.prepare('SELECT answer,message FROM future_rsvps WHERE event_id=? AND name=?').bind(event.id,guest.name)).first();
+        return reply({ownRsvp, event: {title, date, time, place, activity, deadline, websiteUrl}, name: guest.name, status: state});
       }
 
       if (state !== 'open') return fail('Die Anmeldung ist geschlossen.', 403);
