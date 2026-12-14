@@ -29,7 +29,21 @@ function validDate(value) {
   return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
 }
 
+const themes = ['neon','garden','coast','groove','alpine','gala','pixel','party'];
+async function themeFor(db,id) {
+  try {
+    const row = await db.prepare('SELECT theme FROM event_themes WHERE event_id=?').bind(id).first();
+    return themes.includes(row?.theme) ? row.theme : 'neon';
+  } catch (error) {
+    if (/no such table: (main\.)?event_themes/i.test(error.message)) return 'neon';
+    throw error;
+  }
+}
+async function prepareThemes(db) {
+  await db.prepare('CREATE TABLE IF NOT EXISTS event_themes(event_id INTEGER PRIMARY KEY,theme TEXT NOT NULL)').run();
+}
 function eventError(input) {
+  if (input.theme !== undefined && !themes.includes(input.theme)) return 'Bitte ein gültiges Design wählen.';
   for (const key of ['title', 'date', 'time', 'place', 'activity', 'deadline', 'restFrom']) {
     if (typeof input[key] !== 'string' || !input[key].trim() || input[key].length > 160) {
       return 'Bitte alle Felder ausfüllen.';
@@ -175,7 +189,7 @@ export default {async fetch(req, env) {
         const ownRsvp = await (event.id === legacyEventId
           ? db.prepare('SELECT answer,message FROM rsvps WHERE name=?').bind(guest.name)
           : db.prepare('SELECT answer,message FROM future_rsvps WHERE event_id=? AND name=?').bind(event.id,guest.name)).first();
-        return reply({ownRsvp, event: {title, date, time, place, activity, deadline, websiteUrl}, name: guest.name, status: state});
+        return reply({ownRsvp, event: {theme:await themeFor(db,event.id), title, date, time, place, activity, deadline, websiteUrl}, name: guest.name, status: state});
       }
 
       if (state !== 'open') return fail('Die Anmeldung ist geschlossen.', 403);
@@ -220,7 +234,7 @@ export default {async fetch(req, env) {
       if (!event) return fail('Veranstaltung nicht gefunden.',404);
       const names = await invitedNames(db,id);
       const answers = new Map((await responses(db,id)).results.map(r => [r.name,r]));
-      return reply({title:event.title, people:names.results.map(({name}) => {
+      return reply({theme:await themeFor(db,id), title:event.title, people:names.results.map(({name}) => {
         const r = answers.get(name);
         return {name, answer:r?.answer || null, message:r?.message || ''};
       })});
@@ -229,7 +243,7 @@ export default {async fetch(req, env) {
     if (!await verify(req, env, 'admin')) return fail('Nicht angemeldet.', 401);
 
     if (path === '/admin/events' && req.method === 'GET') {
-      return reply({events: (await eventList(db)).results.map(publicEvent), canEditWebsite: true});
+      return reply({events: (await eventList(db)).results.map(publicEvent), canEditWebsite: true, canEditTheme: true});
     }
 
     if (path === '/admin/events' && req.method === 'POST') {
@@ -242,14 +256,13 @@ export default {async fetch(req, env) {
         VALUES((SELECT COALESCE(MAX(id),1)+1 FROM future_events),?,?,?,?,?,?,?,?)
         RETURNING id
       `).bind(...eventValues(input));
-      if (!input.websiteUrl) {
-        const event = await insert.first();
-        return reply({id: event.id}, 201);
+      const writes = [insert];
+      if (input.websiteUrl) writes.push(db.prepare('INSERT INTO event_websites(event_id,url) VALUES((SELECT MAX(id) FROM future_events),?)').bind(input.websiteUrl));
+      if (input.theme !== undefined) {
+        await prepareThemes(db);
+        writes.push(db.prepare('INSERT INTO event_themes(event_id,theme) VALUES((SELECT MAX(id) FROM future_events),?)').bind(input.theme));
       }
-      // The insert and the link write run in one transaction. The new event has the highest ID.
-      const [created] = await db.batch([insert, db.prepare(`
-        INSERT INTO event_websites(event_id,url) VALUES((SELECT MAX(id) FROM future_events),?)
-      `).bind(input.websiteUrl)]);
+      const [created] = await db.batch(writes);
       return reply({id: created.results[0].id}, 201);
     }
 
@@ -274,7 +287,7 @@ export default {async fetch(req, env) {
       if (!event && id !== legacyEventId) return fail('Veranstaltung nicht gefunden.', 404);
       const [rsvps, invitees, websiteUrl] = await Promise.all([responses(db, id), invitedNames(db, id), eventWebsite(db, id)]);
       const emptyEvent = {title:'',date:'',time:'',place:'',activity:'',deadline:'',restFrom:'',active:false};
-      return reply({event: {...(publicEvent(event) || emptyEvent), websiteUrl}, rsvps: rsvps.results, invitees: invitees.results.map(x => x.name), canDeleteInvitees: true});
+      return reply({event: {...(publicEvent(event) || emptyEvent), theme:await themeFor(db,id), websiteUrl}, rsvps: rsvps.results, invitees: invitees.results.map(x => x.name), canDeleteInvitees: true});
     }
 
     if (path === '/admin/event' && req.method === 'PUT') {
@@ -291,17 +304,16 @@ export default {async fetch(req, env) {
         : db.prepare(`
             UPDATE future_events SET title=?,date=?,time=?,place=?,activity=?,deadline=?,rest_from=?,active=? WHERE id=?
           `).bind(...values, id);
-      if (input.websiteUrl === undefined) {
-        const result = await update.run();
-        return result.meta.changes ? reply({ok: true}) : fail('Veranstaltung nicht gefunden.', 404);
+      const writes = [update];
+      const table = id === legacyEventId ? 'events' : 'future_events';
+      if (input.websiteUrl !== undefined) writes.push(db.prepare(
+        'INSERT OR REPLACE INTO event_websites(event_id,url) SELECT id,? FROM '+table+' WHERE id=?'
+      ).bind(input.websiteUrl,id));
+      if (input.theme !== undefined) {
+        await prepareThemes(db);
+        writes.push(db.prepare('INSERT OR REPLACE INTO event_themes(event_id,theme) SELECT id,? FROM '+table+' WHERE id=?').bind(input.theme,id));
       }
-      const eventTable = id === legacyEventId ? 'events' : 'future_events';
-      const saveWebsite = db.prepare(`
-        INSERT INTO event_websites(event_id,url)
-        SELECT id,? FROM ${eventTable} WHERE id=?
-        ON CONFLICT(event_id) DO UPDATE SET url=excluded.url
-      `).bind(input.websiteUrl, id);
-      const [result] = await db.batch([update, saveWebsite]);
+      const [result] = await db.batch(writes);
       return result.meta.changes ? reply({ok: true}) : fail('Veranstaltung nicht gefunden.', 404);
     }
 
