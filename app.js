@@ -4,23 +4,38 @@
   // All artwork is embedded. No requests to third-party font or image services.
   const repeat = (n,draw)=>Array.from({length:n},(_,i)=>draw(i)).join('');
   const circle = (x,y,r,c)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>';
-  const petals = (x,y,r,c,heart)=>'<g transform="translate('+x+' '+y+')">'+repeat(8,i=>'<ellipse cy="-'+r+'" rx="'+r*.54+'" ry="'+r+'" fill="'+c+'" transform="rotate('+i*45+')"/>')+circle(0,0,r*.56,heart)+'</g>';
   const star = (x,y,size,c)=>'<path fill="'+c+'" transform="translate('+x+' '+y+') scale('+size/50+')" d="M0 -50Q5 -5 42 0Q5 5 0 50Q-5 5 -42 0Q-5 -5 0 -50Z"/>';
   const designs = {
     neon:['Neonparty','100720 fffafc c6b8d4 ff198b 00e9ee 211035 ffffff','system-ui','25px',
       '<g fill="none" stroke-width="3"><rect x="68" y="46" width="270" height="230" rx="68" stroke="#00e9ee" transform="rotate(-20 200 160)"/><rect x="98" y="70" width="210" height="180" rx="54" stroke="#ff198b" transform="rotate(18 200 160)"/></g>'+star(200,158,80,'#ffe15b')+star(309,48,29,'#ff198b')+star(57,242,22,'cyan')],
-    garden:['Blütengarten','fff9ee 233d32 51634e 9d3550 316347 fffff9 ffffff','Georgia,serif','60px 8px',
-      '<path d="M182 299Q95 146 117 79M192 297Q280 215 302 116M190 299L211 118" stroke="#447656" stroke-width="5" fill="none"/>'+repeat(6,i=>'<ellipse cx="'+(i%2?145:240)+'" cy="'+(250-26*i)+'" rx="51" ry="15" fill="'+(i%2?'#46745a':'#93ad78')+'" transform="rotate('+(i%2?30:-30)+' '+(i%2?145:240)+' '+(250-26*i)+')"/>')+petals(102,110,37,'#e88c89','#892e47')+petals(296,128,42,'#ffbc47','#783433')+petals(209,78,37,'#b63c57','#ffce62')],
-    coast:['Küstentag','eaf8fc 082f4a 315872 b43623 00677e ffffff ffffff','Georgia,serif','5px',
-      circle(200,150,137,'#a5e3eb')+circle(249,106,52,'#ffa54b')+'<path d="M191 24L191 203H87Z" fill="white"/><path d="M201 82V203H286Z" fill="#ed6043"/><path d="M61 211H321L277 250H109Z" fill="#123d60"/>'+repeat(3,i=>'<path transform="translate(0 '+(226+i*24)+')" d="M28 0q42 -23 86 0t86 0t86 0t86 0" fill="none" stroke="'+['#0086a1','#32b9c9','#123d60'][i]+'" stroke-width="14"/>')],
-    groove:['Disco 70s','ffdfa1 521836 713331 9b2149 724022 fff1d0 ffffff','Georgia,serif','38px',
-      repeat(5,i=>'<path d="M0 '+(89+i*28)+'C130 '+(10+i*28)+' 280 '+(238+i*28)+' 400 '+(90+i*28)+'" fill="none" stroke="'+['#9b2149','#ee5739','#ffa332','#fff4ce','#397a69'][i]+'" stroke-width="29"/>')+circle(195,155,132,'#301430')+repeat(10,i=>'<circle cx="195" cy="155" r="'+(66+6*i)+'" stroke="#693758" fill="none"/>')+circle(195,155,55,'#ff6542')+circle(195,155,11,'#ffdfa1')+star(299,66,45,'white')+star(84,237,33,'white')],
-    alpine:['Bergabenteuer','102e2a fbf5dc c2d8ca ffbb67 93dbc2 183e38 102e2a','system-ui','3px',
-      circle(205,152,138,'#f8be74')+circle(251,90,44,'#fff2c4')+'<path fill="#528d80" d="M8 256L123 87L165 146L221 46L390 256Z"/><path fill="#fff9dc" d="M165 146L221 46L282 122L235 95L219 121L202 100Z"/><path fill="#255749" d="M10 250Q140 178 213 201T390 177V268H10Z"/>'+repeat(11,i=>'<path transform="translate('+(20+i*36)+' 285) scale('+(0.5+(i*7%5)*.16)+')" fill="#081e1e" d="M-31 0L-13 -36H-23L-6 -72H-15L0 -110L15 -72H6L23 -36H13L31 0Z"/>')],
+    garden:['Street Art','c0a3ff 191123 39294c 21132f 34115e e4d7ff d3ff3e','Impact,Arial Black,system-ui','3px',
+      '<g transform="rotate(-13 200 160)"><path d="M37 179L335 34L116 211L378 122L70 287" fill="none" stroke="#181023" stroke-width="33"/>'+
+      repeat(45,i=>circle(13+i*83%371,12+i*i*19%293,1+i%4,'#21152f'))+
+      circle(200,158,124,'#190f22')+circle(196,149,119,'#fff')+circle(196,149,108,'#cbff36')+
+      '<path stroke="#181023" stroke-width="13" stroke-linecap="round" fill="none" d="M144 89l32 40m0 -40l-32 40m75 -40l32 40m0 -40l-32 40M128 165C146 244 244 247 266 165m-149 10l21 -17m118 0l21 17"/></g>'+
+      '<path d="M307 171l71 -21 -33 55 38 1 -98 94 27 -67 -34 3Z" fill="#ff4686" stroke="#17111d" stroke-width="7"/>'+star(60,79,45,'white')+star(330,45,29,'#ceff32')],
+    coast:['Sunset Drive','190c34 fff5ef e5cfee ffa474 52e5ff 2c1651 210a30','Avenir Next,system-ui','30px',
+      '<defs><linearGradient id="sun" x2="0" y2="1"><stop stop-color="#fff5a8"/><stop offset=".5" stop-color="#ff796e"/><stop offset="1" stop-color="#ff178e"/></linearGradient></defs>'+
+      circle(200,139,126,'url(#sun)')+repeat(8,i=>'<rect x="65" y="'+(106+i*16)+'" width="270" height="'+(i+1)+'" fill="#190c34"/>')+
+      '<path fill="#190c34" d="M0 129L48 109L95 167L138 140L202 204L266 148L286 167L363 95L400 145V320H0Z"/><g stroke="#c275ff" fill="none" stroke-width="1.7">'+
+      repeat(17,i=>'<path d="M200 201L'+(i*51-208)+' 315"/>')+repeat(8,i=>'<path d="M0 '+(203+i*i*2.22)+'H400"/>')+
+      '</g><path fill="#190c34" stroke="#ff5ba7" stroke-width="3" d="M63 315L190 202H210L337 315"/><path stroke="#ffcf90" stroke-width="5" d="M200 207v6m0 9v12m0 18v24m0 22v20"/>'+
+      [0,1].map(i=>'<g transform="translate('+(i?354:49)+' '+(i?120:84)+') scale('+(i?'-.69 .69':'1 1')+')"><path fill="#100720" stroke="#ff88ab" stroke-width="1" d="M-25 151Q12 69 0 0Q-39 6 -40 47Q-54 8 -19 -4Q-32 -11 -48 1Q-41 -26 -7 -16Q-36 -49 -47 -41Q-5 -54 4 -19Q22 -58 62 -45Q31 -41 19 -16Q58 -31 79 4Q48 -10 19 -3Q55 6 46 43Q38 16 11 4Q26 73 -6 151Z"/></g>').join('')+star(302,42,18,'#66ffff')],
+    groove:['Bass Club','101010 ffffff cccccc c2ff00 c2ff00 202020 101010','Impact,Arial Narrow,system-ui','0px',
+      '<g transform="rotate(-9 200 160)">'+repeat(35,i=>'<rect x="'+(10+i*11)+'" y="'+(160-(i*71%107+15))+'" height="'+(2*(i*71%107+15))+'" width="7" fill="#bcff00"/>')+
+      '<rect x="79" y="24" width="242" height="272" rx="14" fill="#171717" stroke="white" stroke-width="4"/>'+
+      [105,98,94,83,75,68,61,55,47,38,33].map((r,i)=>circle(200,160,r,['#090909','#484848','#111','#333','#282828','#242424','#212121','#181818','#111','#bcff00','#080808'][i])).join('')+
+      '<path d="M117 149a84 84 0 0 1 101 -71M242 225a76 76 0 0 0 34 -63" fill="none" stroke="#fbfbfb" stroke-width="5"/>'+[96,304].map(x=>circle(x,41,5,'#aaa')+circle(x,279,5,'#aaa')).join('')+'</g>'+
+      '<path d="M280 24l21 37 39 -26 -15 45 45 10 -42 20 24 36 -46 -13 -14 43 -12 -47 -43 21 24 -41 -45 -17 49 -10 -15 -44 32 25Z" fill="#bcff00"/><path d="M303 56l-34 40h22l-5 30 33 -43h-20Z" fill="#111"/>'],
+    alpine:['Chrome Orbit','0b1330 f8fbff bcccef 9bdeff c6abff 152143 0c1330','Avenir Next,Helvetica Neue,system-ui','99px',
+      '<defs><linearGradient id="metal" x1="0" y1="0" x2=".28" y2="1"><stop stop-color="#75a2ff"/><stop offset=".19" stop-color="white"/><stop offset=".38" stop-color="#9273fa"/><stop offset=".5" stop-color="#131a49"/><stop offset=".54" stop-color="#99eaff"/><stop offset=".62" stop-color="#fff"/><stop offset=".82" stop-color="#5556bb"/><stop offset="1" stop-color="#96faff"/></linearGradient><radialGradient id="world" cx=".28" cy=".2" r=".82"><stop stop-color="white"/><stop offset=".22" stop-color="#a8e8ff"/><stop offset=".5" stop-color="#907aff"/><stop offset=".82" stop-color="#272267"/><stop offset="1" stop-color="#b9ddff"/></radialGradient></defs>'+
+      '<g transform="rotate(-24 200 160)"><ellipse cx="200" cy="160" rx="197" ry="62" fill="none" stroke="url(#metal)" stroke-width="14"/>'+circle(200,160,114,'url(#world)')+
+      '<path d="M3 160a197 62 0 0 0 394 0" fill="none" stroke="url(#metal)" stroke-width="16"/></g>'+circle(326,251,32,'url(#world)')+circle(91,46,16,'url(#world)')+star(316,70,59,'url(#metal)')+star(52,164,37,'white')+star(137,277,28,'#b3edff')],
     gala:['Goldene Nacht','101422 fff8e9 ded4c3 ebc681 f4da9f 1b2032 171626','Georgia,serif','0px',
       repeat(9,i=>'<path fill="none" stroke="#dcb573" stroke-width="1.4" d="M200 '+(5+i*10)+'L'+(360-i*10)+' 160L200 '+(315-i*10)+'L'+(40+i*10)+' 160Z"/>')+circle(200,160,79,'#101422')+star(200,160,69,'#ffe6a9')+repeat(8,i=>star(30+(i*73)%350,20+(i*31)%280,8+i,'#f8d896'))],
-    pixel:['Arcade','171339 f9f7ff d7d1fc bcf55b 6ceaff 292353 130c30','ui-monospace,monospace','0px',
-      ['00100000100','00010001000','00111111100','01111111110','11100100111','11111111111','10111111101','10100000101','00011011000'].map((line,y)=>repeat(11,x=>line[x]==='1'?'<rect x="'+(68+24*x)+'" y="'+(48+24*y)+'" width="24" height="24" fill="'+(y<6?'#bcf55b':'#6ceaff')+'"/>':'')).join('')+star(45,76,23,'#ff78c6')+star(358,239,29,'#ff78c6')],
+    pixel:['Speedway','f2f1e9 151515 474747 c42116 911913 ffffff ffffff','Impact,Arial Narrow,system-ui','2px',
+      '<g transform="translate(57 62) skewX(-15) rotate(-8 165 100)">'+repeat(32,i=>'<rect x="'+(i%8*42)+'" y="'+(Math.floor(i/8)*57+(i%2)*28.5)+'" width="42" height="29" fill="#171717"/>')+
+      '<path fill="#ed2818" stroke="#f2f1e9" stroke-width="7" d="M-7 54H242L176 124H270L77 236L146 151H-17L76 93H-7Z"/><path d="M30 109H-35M-20 174H91M-8 193H51" stroke="#ed2818" stroke-width="9"/><path d="M277 47h40l-49 61h-41Z" fill="#ed2818"/></g>'],
     party:['Luftballons','fff4e9 432462 624672 93277c 075f87 ffffff ffffff','ui-rounded,system-ui','32px',
       repeat(30,i=>'<rect x="'+(i*89%385)+'" y="'+(i*47%290)+'" width="8" height="19" rx="3" fill="'+['#fab400','#ff7061','#31aca2','#9851bc'][i%4]+'" transform="rotate('+i*41+' '+(i*89%385)+' '+(i*47%290)+')"/>')+['#ff735c','#35b6b9','#ffbd27'].map((c,i)=>'<g transform="translate('+[114,287,202][i]+' '+[121,128,85][i]+')"><path d="M0 68Q30 100 0 130T0 227" stroke="#895883" stroke-width="2" fill="none"/><ellipse rx="69" ry="82" fill="'+c+'"/><path fill="'+c+'" d="M0 75l-11 17h22Z"/><path d="M-42 -23Q-38 -45 -19 -53" fill="none" stroke="white" opacity=".7" stroke-width="12" stroke-linecap="round"/></g>').join('')]
   };
