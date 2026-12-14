@@ -1,6 +1,47 @@
 (() => {
   const api = (window.FAMILIE_API_URL || '').replace(/\/$/, '');
   const $ = (id) => document.getElementById(id);
+  if (location.hash.startsWith('#blick=')) {
+    const match = /^#blick=(\d+)\.([\w-]{43})$/.exec(location.hash);
+    document.title = 'Rückmeldungen · Familie Sinning';
+    document.querySelector('nav').remove();
+    document.querySelector('.brand').href = './';
+    const main = document.querySelector('main');
+    main.innerHTML = '<section class="wrap form-card" style="margin:2rem auto;max-width:min(92%,640px);overflow-wrap:anywhere"><div class="kicker">Rückmeldungen</div><h2></h2><strong></strong><p class="fine" role="status"></p><div></div></section>';
+    const [title,counts,info,list] = main.querySelectorAll('h2,strong,p,section > div:last-child');
+    let busy = false;
+    async function update() {
+      if (busy || document.hidden) return;
+      busy = true;
+      try {
+        if (!match) throw Error('Ungültiger Leselink.');
+        const {title:name,people} = await request('/overview?event='+match[1], 'GET', null, match[2]);
+        title.textContent = name;
+        const yes = people.filter(p=>p.answer==='yes').length;
+        const no = people.filter(p=>p.answer==='no').length;
+        counts.textContent = '🟢 Zusagen '+yes+' · 🔴 Absagen '+no+' · 🟠 Offen '+(people.length-yes-no);
+        list.replaceChildren(...people.map(p=>{
+          const row = document.createElement('div');
+          row.style.cssText = 'padding:1rem 0;border-top:1px solid #ffffff30;white-space:pre-wrap';
+          const label = document.createElement('b');
+          label.textContent = p.name+' · '+(p.answer==='yes'?'🟢 Zusage':p.answer==='no'?'🔴 Absage':'🟠 Offen');
+          row.append(label);
+          if (p.message) row.append('\n'+p.message);
+          return row;
+        }));
+        info.textContent = 'Stand '+new Date().toLocaleTimeString('de-DE')+' · Aktualisiert sich alle 30 Sekunden';
+      } catch(e) {
+        title.textContent = counts.textContent = list.textContent = '';
+        info.textContent = e.message;
+      } finally {busy=false;}
+    }
+    window.addEventListener('hashchange',()=>location.reload());
+    document.addEventListener('visibilitychange',update);
+    setInterval(update,30000);
+    update();
+    return;
+  }
+  window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#blick=')) location.reload();});
   const status = $('status'), feedback = $('feedback'), adminStatus = $('adminStatus');
   const adminLogin = $('adminLogin'), adminPanel = $('adminPanel');
   const loginStatus = $('adminLoginStatus'), inviteeAddStatus = $('inviteeAddStatus');
@@ -180,7 +221,40 @@
     }
   });
 
+  const sharing = document.createElement('div');
+  sharing.innerHTML = '<h3>Rückmeldungen teilen</h3><p class="fine">Wer den Link hat, kann Namen, Antworten und Nachrichten dieser Veranstaltung lesen. Bitte nur privat weitergeben.</p><div class="admin-actions"><button type="button" class="button primary" data-method="POST">Rückmeldungslink kopieren</button><button type="button" class="button ghost" data-method="PUT">Link erneuern</button><button type="button" class="button ghost" data-method="DELETE">Link deaktivieren</button></div><p role="status" class="fine"></p>';
+  $('eventPeople').prepend(sharing);
+  const notice = sharing.querySelector('[role=status]');
+  sharing.onclick = async e=>{
+    const method = e.target.dataset.method;
+    if (!method || (method!=='POST' && !confirm('Der bisherige Link wird ungültig. Fortfahren?'))) return;
+    const selection = eventSelection, id = eventId;
+    const buttons = sharing.querySelectorAll('button');
+    buttons.forEach(b=>b.disabled=true);
+    notice.textContent = 'Bitte warten …';
+    try {
+      const result = await eventRequest('/admin/share',id,method);
+      if (selection!==eventSelection) return;
+      if (method==='DELETE') {notice.textContent='Link deaktiviert.';return;}
+      if (!result.key) throw Error('Link konnte nicht erstellt werden.');
+      const link = location.origin+location.pathname+'#blick='+id+'.'+result.key;
+      try {
+        await navigator.clipboard.writeText(link);
+        if(selection===eventSelection) notice.textContent='Rückmeldungslink kopiert.';
+      } catch {
+        if(selection!==eventSelection) return;
+        const input = document.createElement('input');
+        input.readOnly=true;
+        input.value=link;
+        notice.textContent='Bitte den Link kopieren';
+        notice.append(input);
+        input.select();
+      }
+    } catch(err) {if(selection===eventSelection) showError(notice,err);}
+    finally {buttons.forEach(b=>b.disabled=false);}
+  };
   function endAdminSession() {
+    notice.replaceChildren();
     eventSelection++;
     eventId = null;
     eventContents.hidden = true;
@@ -266,6 +340,7 @@
   }
 
   async function selectEvent(id) {
+    notice.replaceChildren();
     const selection = ++eventSelection;
     eventId = id;
     const value = id === null ? '' : String(id);
